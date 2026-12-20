@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TalentLens API Test</title>
+</head>
+<body style="font-family: Arial; max-width: 600px; margin: 40px auto;">
+  <h2>TalentLens AI - API Test</h2>
+
+  <p><input type="file" id="resume" accept=".pdf"></p>
+
+  <p>
+    <textarea id="job" rows="6" style="width:100%">Looking for a Python developer with Flask, machine learning, SQL and React experience</textarea>
+  </p>
+
+  <button onclick="send()">Analyze</button>
+  <pre id="out"></pre>
+
+  <script>
+    async function send() {
+      const out = document.getElementById("out");
+      const file = document.getElementById("resume").files[0];
+
+      if (!file) {
+        out.textContent = "Pehle PDF select karo";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("resume", file);
+      fd.append("job_description", document.getElementById("job").value);
+
+      out.textContent = "Analyzing...";
+
+      try {
+        const res = await fetch("http://localhost:5000/api/resumes/match", {
+          method: "POST",
+          body: fd
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = "Backend connect nahi hua. Kya python app.py chal raha hai?";
+      }
+    }
+  </script>
+</body>
+</html>
