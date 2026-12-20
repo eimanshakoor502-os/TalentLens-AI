@@ -4,17 +4,6 @@ An AI-powered resume screening and job matching platform. Upload PDF resumes, co
 
 > Match scores measure how similar a resume is to a job description. They are **not** a measure of candidate quality, and the system never uses names, age, gender or other personal characteristics.
 
-## Screenshots
-
-| Dashboard | Resume Analyzer |
-|---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Analyzer](docs/screenshots/analyzer.png) |
-
-| Candidate ranking | Job recommendations |
-|---|---|
-| ![Candidates](docs/screenshots/candidates.png) | ![Recommendations](docs/screenshots/recommendations.png) |
-
-![Reports](docs/screenshots/reports.png)
 
 ## Features
 
