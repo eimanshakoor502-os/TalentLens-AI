@@ -42,6 +42,10 @@ def init_db():
 
 def save_analysis(filename, job_description, match_score,
                   skill_match_percent, matched, missing, mode):
+    # Public demo: set STORE_HISTORY=false so visitors' data is never saved
+    if os.environ.get("STORE_HISTORY", "true").lower() != "true":
+        return
+
     conn = get_connection()
     try:
         conn.execute(

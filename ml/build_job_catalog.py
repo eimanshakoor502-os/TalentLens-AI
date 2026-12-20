@@ -2,10 +2,21 @@ import ast
 import json
 import re
 
+import joblib
 import pandas as pd
+from scipy import sparse
 
 DATASET = "dataset/resume_job_fit.csv"
-OUTPUT = "saved_models/job_catalog.json"
+VECTORIZER_PATH = "saved_models/tfidf_vectorizer.joblib"
+CATALOG_PATH = "saved_models/job_catalog.json"
+MATRIX_PATH = "saved_models/job_matrix.npz"
+
+
+def clean_text(text):
+    text = str(text).lower()
+    text = re.sub(r"[^a-z0-9+#. ]", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
 
 
 def parse_list(value):
@@ -44,15 +55,17 @@ for _, row in df.iterrows():
 
 jobs = list(catalog.values())
 
-with open(OUTPUT, "w", encoding="utf-8") as f:
-    json.dump(jobs, f)
+# Vectorize once here so the server never needs the job texts
+vectorizer = joblib.load(VECTORIZER_PATH)
+matrix = vectorizer.transform([clean_text(j["text"]) for j in jobs])
+sparse.save_npz(MATRIX_PATH, matrix)
+
+public_jobs = [
+    {"title": j["title"], "category": j["category"], "skills": j["skills"]}
+    for j in jobs
+]
+with open(CATALOG_PATH, "w", encoding="utf-8") as f:
+    json.dump(public_jobs, f)
 
 print("Unique jobs in catalog:", len(jobs))
-
-categories = pd.Series([j["category"] for j in jobs]).value_counts()
-print("\nJobs per category:")
-print(categories.to_string())
-
-print("\nSample titles:")
-for job in jobs[:8]:
-    print("-", job["title"], "|", job["category"])
+print("Matrix shape:", matrix.shape)

@@ -2,22 +2,19 @@ import json
 import os
 
 import numpy as np
+from scipy import sparse
 
 from services.matching_service import vectorizer, calibrator, clean_text
 from services.skill_extractor import build_pattern
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_PATH = os.path.join(
-    BASE_DIR, "..", "ml", "saved_models", "job_catalog.json"
-)
+MODEL_DIR = os.path.join(BASE_DIR, "..", "ml", "saved_models")
 
-with open(CATALOG_PATH, encoding="utf-8") as f:
+with open(os.path.join(MODEL_DIR, "job_catalog.json"), encoding="utf-8") as f:
     CATALOG = json.load(f)
 
-# Vectorize all catalog jobs once when the server starts
-CATALOG_MATRIX = vectorizer.transform(
-    [clean_text(job["text"]) for job in CATALOG]
-)
+# Pre-computed TF-IDF vectors of the catalog jobs (one row per job)
+CATALOG_MATRIX = sparse.load_npz(os.path.join(MODEL_DIR, "job_matrix.npz"))
 
 
 def recommend_jobs(resume_text, top_n=6):

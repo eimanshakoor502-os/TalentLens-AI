@@ -21,6 +21,11 @@ ml/dataset/*
 !ml/dataset/.gitkeep
 ml/saved_models/*
 !ml/saved_models/.gitkeep
+!ml/saved_models/tfidf_vectorizer.joblib
+!ml/saved_models/score_calibrator.joblib
+!ml/saved_models/skills_vocab.json
+!ml/saved_models/job_catalog.json
+!ml/saved_models/job_matrix.npz
 ml/data_report.txt
 
 # Editor / notebooks
